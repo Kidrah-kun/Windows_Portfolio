@@ -32,7 +32,6 @@ const CertificatesContent = () => {
             key={cert.title + index}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
             className="group relative bg-white rounded-md overflow-hidden flex flex-col h-full"
             style={{
               border: "1px solid hsl(210, 15%, 85%)",
@@ -74,17 +73,14 @@ const CertificatesContent = () => {
 
             {/* Action Bar */}
             <div className="px-4 py-2.5 bg-muted/30 border-t border-border flex items-center justify-end mt-auto">
-              <a
-                href={cert.url || (cert.driveId ? `https://drive.google.com/file/d/${cert.driveId}/view` : "#")}
+              {cert.url || cert.driveId ? <a
+                href={cert.url || `https://drive.google.com/file/d/${cert.driveId}/view`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
-                onClick={(e) => {
-                  if (!cert.url && !cert.driveId) e.preventDefault();
-                }}
               >
                 View Credential <ExternalLink className="w-3 h-3" />
-              </a>
+              </a> : <span className="text-xs text-muted-foreground">Credential unavailable</span>}
             </div>
           </motion.div>
         ))}

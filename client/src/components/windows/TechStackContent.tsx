@@ -84,7 +84,7 @@ const TechStackContent = () => {
         {filtered.map((tech, i) => (
           <motion.div
             key={tech.name}
-            className="p-3 rounded-sm cursor-pointer transition-all"
+            className="p-3 rounded-sm transition-all"
             style={{
               background: hoveredTech === tech.name
                 ? `linear-gradient(135deg, ${tech.color}15, ${tech.color}08)`
@@ -95,10 +95,8 @@ const TechStackContent = () => {
             }}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.03 }}
             onMouseEnter={() => setHoveredTech(tech.name)}
             onMouseLeave={() => setHoveredTech(null)}
-            whileHover={{ scale: 1.02, y: -2 }}
           >
             <div className="flex items-center gap-2 mb-2">
               <span className="text-lg">{tech.icon}</span>

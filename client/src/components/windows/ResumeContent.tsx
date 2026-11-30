@@ -4,6 +4,9 @@ import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import { getProjects, getEducation, getSkills, getCertifications, getExperiences } from "@/lib/content";
 
+const resumeFileId = "1vfalasgy-l-nFxmIMBktlRpe2rhEQjJi";
+const downloadUrl = `https://drive.google.com/uc?export=download&id=${resumeFileId}`;
+
 const ResumeContent = () => {
   const education = useMemo(() => getEducation(), []);
   const projects = useMemo(() => getProjects().slice(0, 3), []);
@@ -16,16 +19,16 @@ const ResumeContent = () => {
       <div className="flex items-center justify-between p-1 rounded-sm" style={{ background: "hsl(210, 15%, 88%)", border: "1px solid hsl(210, 15%, 78%)" }}>
         <div className="flex gap-1">
           <a 
-            href="https://drive.google.com/file/d/1vfalasgy-l-nFxmIMBktlRpe2rhEQjJi/view?usp=sharing"
+            href={downloadUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="xp-btn text-[11px] flex items-center gap-1 no-underline text-foreground"
           >
             <Download className="w-3 h-3" /> Download PDF
           </a>
-          <button className="xp-btn text-[11px] flex items-center gap-1">
+          <a href={`https://drive.google.com/file/d/${resumeFileId}/view`} target="_blank" rel="noopener noreferrer" className="xp-btn text-[11px] flex items-center gap-1">
             <Eye className="w-3 h-3" /> Preview
-          </button>
+          </a>
         </div>
         <span className="text-[11px] text-muted-foreground">Last updated: March 2026</span>
       </div>
@@ -52,7 +55,7 @@ const ResumeContent = () => {
           <h3 className="flex items-center gap-2 text-sm font-bold text-primary mb-2">
             <Code className="w-4 h-4" /> PROFESSIONAL SUMMARY
           </h3>
-          <div className="ml-6 text-xs text-foreground leading-relaxed">
+          <div className="ml-6 text-sm text-foreground leading-relaxed">
             <p>
               AI-focused full-stack developer building scalable, production-ready applications integrating LLMs and real-time systems.
               Experienced in designing end-to-end architectures using React, Node.js, and MongoDB with AI-driven features.
@@ -76,7 +79,7 @@ const ResumeContent = () => {
                     <p className="text-xs text-muted-foreground">{exp.duration}</p>
                   </div>
                   <p className="text-[11px] text-muted-foreground mb-1">{exp.location} • {exp.type}</p>
-                  <ul className="text-xs text-foreground space-y-1">
+                  <ul className="text-sm text-foreground space-y-1">
                     {exp.highlights.slice(0, 3).map((highlight, j) => (
                       <li key={j}>• {highlight}</li>
                     ))}
@@ -128,7 +131,7 @@ const ResumeContent = () => {
           <h3 className="flex items-center gap-2 text-sm font-bold text-primary mb-2">
             <FileText className="w-4 h-4" /> TECHNICAL SKILLS
           </h3>
-          <div className="ml-6 text-xs text-foreground prose prose-sm prose-p:my-1 prose-strong:text-foreground">
+          <div className="ml-6 text-sm text-foreground prose prose-sm prose-p:my-1 prose-strong:text-foreground">
             {skills?.body ? (
               <ReactMarkdown>{skills.body}</ReactMarkdown>
             ) : (
@@ -142,7 +145,7 @@ const ResumeContent = () => {
           <h3 className="flex items-center gap-2 text-sm font-bold text-primary mb-2">
             <Award className="w-4 h-4" /> EXTRA-CURRICULAR ACTIVITIES
           </h3>
-          <div className="ml-6 text-xs text-foreground space-y-1">
+          <div className="ml-6 text-sm text-foreground space-y-1">
             <p>• <strong>Painting:</strong> District 2nd place winner; multiple zonal-level achievements</p>
             <p>• <strong>Music:</strong> Guitarist (electric & acoustic) and vocalist; zonal-level performances in band competitions</p>
           </div>
@@ -181,7 +184,6 @@ const ResumeContent = () => {
           background: "linear-gradient(135deg, hsl(216, 80%, 95%), hsl(216, 60%, 90%))",
           border: "1px solid hsl(216, 60%, 80%)",
         }}
-        whileHover={{ scale: 1.01 }}
       >
         <FileText className="w-8 h-8 text-primary" />
         <div>
@@ -189,7 +191,7 @@ const ResumeContent = () => {
           <p className="text-xs text-muted-foreground">Download the PDF version with complete details</p>
         </div>
         <a 
-          href="https://drive.google.com/file/d/1vfalasgy-l-nFxmIMBktlRpe2rhEQjJi/view?usp=sharing"
+          href={downloadUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="xp-btn px-4 py-2 font-bold flex items-center gap-2 no-underline text-foreground"

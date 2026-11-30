@@ -115,7 +115,7 @@ const ExperienceContent = () => {
 
             {/* Company Description */}
             <div className="p-3" style={{ background: "hsl(216, 30%, 95%)" }}>
-              <p className="text-xs text-muted-foreground leading-relaxed italic">
+              <p className="text-sm text-muted-foreground leading-relaxed italic">
                 "{selectedExp.companyDescription}"
               </p>
             </div>
@@ -137,10 +137,9 @@ const ExperienceContent = () => {
               {selectedExp.highlights.map((h, i) => (
                 <motion.li
                   key={i}
-                  className="flex items-start gap-2 text-xs text-foreground leading-relaxed"
+                  className="flex items-start gap-2 text-sm text-foreground leading-relaxed"
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.06 }}
                 >
                   <span
                     className="mt-1 w-1.5 h-1.5 rounded-full flex-shrink-0"
@@ -176,12 +175,11 @@ const ExperienceContent = () => {
                     }}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 + 0.3 }}
                   >
                     <h5 className="text-sm font-semibold text-foreground mb-1">
                       {proj.title}
                     </h5>
-                    <p className="text-xs text-muted-foreground leading-relaxed mb-2.5">
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-2.5">
                       {proj.description}
                     </p>
                     {selectedExp.type === "Research Internship" ? (
@@ -253,8 +251,6 @@ const ExperienceContent = () => {
                   }}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.04 + 0.2 }}
-                  whileHover={{ scale: 1.08, y: -1 }}
                 >
                   {t}
                 </motion.span>
@@ -271,7 +267,7 @@ const ExperienceContent = () => {
                 border: "1px solid hsl(210, 15%, 85%)",
               }}
             >
-              <div className="prose prose-sm max-w-none text-foreground prose-headings:text-foreground prose-h2:text-sm prose-h2:font-bold prose-h3:text-xs prose-h3:font-bold prose-p:text-xs prose-p:leading-relaxed prose-li:text-xs prose-strong:text-foreground">
+              <div className="prose prose-sm max-w-none text-foreground prose-headings:text-foreground prose-h2:text-sm prose-h2:font-bold prose-h3:text-xs prose-h3:font-bold prose-p:text-sm prose-p:leading-relaxed prose-li:text-sm prose-strong:text-foreground">
                 <ReactMarkdown>{selectedExp.body}</ReactMarkdown>
               </div>
             </div>
@@ -295,7 +291,6 @@ const ExperienceContent = () => {
               onClick={() => setSelectedExp(exp)}
               initial={{ opacity: 0, x: -15 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.12 }}
             >
               {/* Timeline node */}
               <motion.div
@@ -304,10 +299,6 @@ const ExperienceContent = () => {
                   background: "linear-gradient(135deg, hsl(216, 100%, 55%), hsl(216, 80%, 40%))",
                   border: "3px solid hsl(0, 0%, 100%)",
                   boxShadow: "0 0 0 2px hsl(216, 100%, 50%), 0 2px 8px rgba(0,0,0,0.15)",
-                }}
-                whileHover={{
-                  scale: 1.3,
-                  boxShadow: "0 0 0 3px hsl(216, 100%, 50%), 0 0 16px hsl(216, 100%, 50%, 0.4)",
                 }}
               >
                 <Briefcase className="w-2 h-2 text-white" />
@@ -319,11 +310,6 @@ const ExperienceContent = () => {
                 style={{
                   border: "1px solid hsl(210, 15%, 85%)",
                   boxShadow: "1px 1px 4px hsl(0, 0%, 0%, 0.06)",
-                }}
-                whileHover={{
-                  y: -3,
-                  boxShadow: "0 6px 24px hsl(0, 0%, 0%, 0.12)",
-                  borderColor: "hsl(216, 80%, 70%)",
                 }}
               >
                 {/* Card Header */}
@@ -337,7 +323,7 @@ const ExperienceContent = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                        {exp.role}
+                        <button className="text-left">{exp.role}</button>
                       </h4>
                       <p className="text-xs text-muted-foreground font-medium mt-0.5 flex items-center gap-1">
                         <Building2 className="w-3 h-3 flex-shrink-0" />

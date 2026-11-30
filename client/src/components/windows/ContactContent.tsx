@@ -154,8 +154,6 @@ const ContactContent = () => {
               }}
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.1 }}
-              whileHover={{ x: 3, boxShadow: "0 2px 8px hsl(0, 0%, 0%, 0.1)" }}
             >
               <span className="text-primary">{social.icon}</span>
               <div>

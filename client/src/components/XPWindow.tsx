@@ -38,15 +38,17 @@ const XPWindow = ({
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
 
   const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if (isMaximized) return;
-      onFocus();
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (isMaximized || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+      const bounds = e.currentTarget.parentElement!.getBoundingClientRect();
+      const maxX = Math.max(0, window.innerWidth - bounds.width);
+      const maxY = Math.max(0, window.innerHeight - 40 - bounds.height);
       setIsDragging(true);
       dragRef.current = {
         startX: e.clientX,
         startY: e.clientY,
-        origX: position.x,
-        origY: position.y,
+        origX: bounds.left,
+        origY: bounds.top,
       };
 
       const handleMouseMove = (e: MouseEvent) => {
@@ -54,8 +56,8 @@ const XPWindow = ({
         const dx = e.clientX - dragRef.current.startX;
         const dy = e.clientY - dragRef.current.startY;
         setPosition({
-          x: dragRef.current.origX + dx,
-          y: Math.max(0, dragRef.current.origY + dy),
+          x: Math.max(0, Math.min(maxX, dragRef.current.origX + dx)),
+          y: Math.max(0, Math.min(maxY, dragRef.current.origY + dy)),
         });
       };
 
@@ -69,14 +71,13 @@ const XPWindow = ({
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
     },
-    [isMaximized, onFocus, position]
+    [isMaximized]
   );
 
-  if (isMinimized) return null;
 
   const windowStyle = isMaximized
     ? { top: 0, left: 0, width: "100%", height: "calc(100vh - 40px)" }
-    : { top: position.y, left: position.x, width: defaultSize.width, height: defaultSize.height };
+    : { top: `clamp(0px, ${position.y}px, 100vh - 40px - min(${defaultSize.height}px, 100vh - 40px))`, left: `clamp(0px, ${position.x}px, 100vw - min(${defaultSize.width}px, 100vw))`, width: `min(${defaultSize.width}px, 100vw)`, height: `min(${defaultSize.height}px, 100vh - 40px)` };
 
   return (
     <motion.div
@@ -86,13 +87,15 @@ const XPWindow = ({
       style={{
         ...windowStyle,
         zIndex,
+        display: isMinimized ? "none" : "flex",
         cursor: isDragging ? "grabbing" : "auto",
       }}
-      initial={{ scale: 0.9, opacity: 0 }}
+      initial={{ scale: 0.985, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.9, opacity: 0, transition: { duration: 0.15 } }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
-      onMouseDown={onFocus}
+      transition={{ duration: 0.14 }}
+      onContextMenu={event => event.stopPropagation()}
+      onMouseDown={isActive ? undefined : onFocus}
     >
       {/* Title Bar */}
       <div
@@ -100,7 +103,7 @@ const XPWindow = ({
           isActive ? "xp-title-gradient" : "xp-title-gradient-inactive"
         } ${isMaximized ? "" : "rounded-t-lg"}`}
         onMouseDown={handleMouseDown}
-        onDoubleClick={onMaximize}
+        onDoubleClick={e => { if (!(e.target as Element).closest("button")) onMaximize(); }}
       >
         {icon && <span className="w-4 h-4 flex-shrink-0 flex items-center">{icon}</span>}
         <span className="flex-1 text-xs font-bold truncate text-primary-foreground drop-shadow-sm">
@@ -110,6 +113,7 @@ const XPWindow = ({
         {/* Window Controls */}
         <div className="flex gap-[2px]">
           <button
+            aria-label="Minimize"
             onClick={(e) => { e.stopPropagation(); onMinimize(); }}
             className="w-[22px] h-[22px] rounded-[2px] flex items-center justify-center transition-all relative group"
             style={{
@@ -121,6 +125,7 @@ const XPWindow = ({
             <div className="w-[8px] h-[2px] rounded-sm mt-1" style={{ background: "#fff", boxShadow: "0 1px 1px rgba(0,0,0,0.3)" }} />
           </button>
           <button
+            aria-label={isMaximized ? "Restore" : "Maximize"}
             onClick={(e) => { e.stopPropagation(); onMaximize(); }}
             className="w-[22px] h-[22px] rounded-[2px] flex items-center justify-center transition-all relative group"
             style={{
@@ -132,6 +137,7 @@ const XPWindow = ({
             <div className="w-[9px] h-[8px] rounded-[1px]" style={{ border: "2px solid #fff", boxShadow: "0 1px 1px rgba(0,0,0,0.3)" }} />
           </button>
           <button
+            aria-label="Close"
             onClick={(e) => { e.stopPropagation(); onClose(); }}
             className="w-[22px] h-[22px] rounded-[2px] flex items-center justify-center transition-all relative group ml-[2px]"
             style={{
