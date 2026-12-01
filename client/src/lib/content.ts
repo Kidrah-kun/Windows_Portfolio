@@ -1,6 +1,7 @@
 import fm from "front-matter";
 
 export interface Project {
+  slug: string;
   id: string;
   title: string;
   description: string;
@@ -12,6 +13,7 @@ export interface Project {
   category: string;
   image?: string;
   screenshot?: string;
+  screenshotCaption?: string;
   date: string;
   highlights: string[];
   body?: string;
@@ -36,10 +38,11 @@ export interface Certification {
 
 export const getProjects = (): Project[] => {
   const files = import.meta.glob('../contents/projects/*.mdx', { query: '?raw', import: 'default', eager: true });
-  return Object.values(files).map((content: any) => {
-    const { attributes, body } = fm<any>(content);
+  return Object.entries(files).map(([path, content]) => {
+    const { attributes, body } = fm<Project>(content as string);
     return {
       ...attributes,
+      slug: path.split("/").pop()!.replace(/\.mdx$/, ""),
       body,
       stars: attributes.stars || 0,
       forks: attributes.forks || 0,

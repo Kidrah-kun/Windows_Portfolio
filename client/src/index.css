@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
@@ -296,4 +296,30 @@
     background: linear-gradient(180deg, hsl(0, 0%, 96%) 0%, hsl(210, 10%, 85%) 100%);
     border: 1px solid hsl(210, 15%, 70%);
   }
+}
+
+.desktop-shortcut { text-shadow: 0 1px 3px #102944; }
+.desktop-shortcut:is(:hover, :focus-visible) { background: #235cb6; outline: 1px dotted white; outline-offset: -2px; }
+.project-link { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; color: #16458b; }
+.project-link:hover { text-decoration: underline; }
+.property-tab { padding: .4rem .75rem; background: #e8e7df; border: 1px solid #aaa99d; border-radius: 4px 4px 0 0; font-size: .8125rem; }
+.property-tab[aria-pressed="true"] { background: white; box-shadow: inset 0 3px #e4a33c; font-weight: 600; }
+.explorer-table th, .explorer-table td { border: 1px solid #d1d5db; padding: .45rem .55rem; overflow-wrap: anywhere; }
+.explorer-table th { font-size: .75rem; background: #ebeae2; }
+.explorer-table td { background: white; }
+.explorer-table tr:is(:hover, :focus-within) td { background: #eaf2ff; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #1654a6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+.project-notes :is(h1, h2, h3) { color: #172c48; font-weight: 650; margin: .8em 0 .3em; }
+.project-notes h1 { font-size: 1.15rem; }
+.project-notes p + p { margin-top: .75em; }
+.project-notes a { color: #16458b; text-decoration: underline; }
+.project-notes ul, .project-notes ol { padding-left: 1.3rem; }
+.project-notes ul { list-style: disc; }
+.project-notes ol { list-style: decimal; }
+.desktop-icons {
+  grid-template-rows: repeat(auto-fill, 5.5rem);
+  scrollbar-width: thin;
 }

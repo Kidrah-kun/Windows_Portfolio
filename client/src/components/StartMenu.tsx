@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { User, Code, FolderOpen, FileText, Mail, ExternalLink, Github, Linkedin, Terminal, Briefcase, Award } from "lucide-react";
 
 interface StartMenuProps {
+  onRun: () => void;
   onOpenWindow: (id: string) => void;
   onClose: () => void;
 }
@@ -17,10 +18,10 @@ const menuItems = [
   { id: "terminal", label: "Terminal", icon: <Terminal className="w-8 h-8" />, desc: "Command prompt" },
 ];
 
-const StartMenu = ({ onOpenWindow, onClose }: StartMenuProps) => {
+const StartMenu = ({ onOpenWindow, onClose, onRun }: StartMenuProps) => {
   return (
     <motion.div
-      className="fixed bottom-10 left-0 w-[380px] z-[10000] overflow-hidden"
+      className="fixed bottom-10 left-0 w-[380px] z-[10000] max-h-[calc(100vh-40px)] overflow-y-auto"
       style={{
         borderRadius: "8px 8px 0 0",
         boxShadow: "2px -2px 15px hsl(0, 0%, 0%, 0.4)",
@@ -53,14 +54,11 @@ const StartMenu = ({ onOpenWindow, onClose }: StartMenuProps) => {
       <div className="flex" style={{ background: "hsl(var(--xp-window-bg))" }}>
         {/* Left - Menu Items */}
         <div className="flex-1 py-2">
-          {menuItems.map((item, i) => (
+          {menuItems.map(item => (
             <motion.button
               key={item.id}
               className="w-full flex items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-primary/10"
               onClick={() => { onOpenWindow(item.id); onClose(); }}
-              initial={{ x: -20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: i * 0.05 }}
             >
               <span className="text-primary">{item.icon}</span>
               <div>
@@ -101,6 +99,7 @@ const StartMenu = ({ onOpenWindow, onClose }: StartMenuProps) => {
           borderTop: "1px solid hsl(210, 15%, 72%)",
         }}
       >
+        <button className="xp-btn mr-auto text-xs" onClick={onRun}>Run…</button>
         <button
           className="xp-btn text-xs flex items-center gap-1"
           onClick={onClose}

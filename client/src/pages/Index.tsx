@@ -1,4 +1,7 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { getProjects } from "@/lib/content";
+import RunDialog, { type RunTarget } from "@/components/RunDialog";
 import { AnimatePresence } from "framer-motion";
 import { User, Code, FolderOpen, FileText, Mail, Terminal, Briefcase, Award } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -57,36 +60,105 @@ const desktopIcons = [
 const windowContent: Record<string, React.ReactNode> = {
   about: <AboutContent />,
   techstack: <TechStackContent />,
-  projects: <ProjectsContent />,
   certificates: <CertificatesContent />,
   experience: <ExperienceContent />,
   resume: <ResumeContent />,
   contact: <ContactContent />,
-  terminal: <TerminalContent />,
 };
+
+const shortcutKey = "portfolio.desktop.shortcuts";
+
+function readShortcuts(): string[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(shortcutKey) ?? "[]");
+    return Array.isArray(stored) ? [...new Set(stored.filter((slug): slug is string => typeof slug === "string"))] : [];
+  } catch {
+    return [];
+  }
+}
 
 const Index = () => {
   const isMobile = useIsMobile();
-  const [booted, setBooted] = useState(false);
+  const [bootReplay, setBootReplay] = useState(false);
+  const [runOpen, setRunOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const projectSlug = params.get("project");
+  const projects = useMemo(getProjects, []);
+  const featured = projects.find(p => p.slug === "anime-interview-app") ?? projects[0];
+  const runTargets: RunTarget[] = [
+    ...desktopIcons.map(app => ({ id: app.id, label: app.label, kind: "App" as const })),
+    ...projects.map(p => ({ id: p.slug, label: p.title, kind: "Project" as const })),
+  ];
   const [windows, setWindows] = useState<WindowState[]>(defaultWindows);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
-  const [topZ, setTopZ] = useState(10);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [showDesktop, setShowDesktop] = useState(false);
+  const [pinned, setPinned] = useState(readShortcuts);
+  const [shortcutNotice, setShortcutNotice] = useState("");
+  function togglePin(slug: string) {
+    const next = pinned.includes(slug) ? pinned.filter(pin => pin !== slug) : [...pinned, slug];
+    setPinned(next);
+    try {
+      localStorage.setItem(shortcutKey, JSON.stringify(next));
+      setShortcutNotice("");
+    } catch {
+      setShortcutNotice("Shortcut changes apply for this visit. Browser storage is unavailable.");
+    }
+  }
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === shortcutKey || event.key === null) setPinned(readShortcuts());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  const [arranged, setArranged] = useState(false);
+
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; slug?: string } | null>(null);
+
+  useEffect(() => {
+    if (!startMenuOpen && !contextMenu) return;
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setStartMenuOpen(false);
+        setContextMenu(null);
+      }
+    };
+    window.addEventListener("keydown", dismissOnEscape);
+    return () => window.removeEventListener("keydown", dismissOnEscape);
+  }, [startMenuOpen, contextMenu]);
 
   const openWindow = useCallback((id: string) => {
+    setShowDesktop(false);
+    setStartMenuOpen(false);
+    setContextMenu(null);
     setWindows(prev =>
       prev.map(w =>
         w.id === id
-          ? { ...w, isOpen: true, isMinimized: false, zIndex: topZ + 1 }
+          ? { ...w, isOpen: true, isMinimized: false, zIndex: Math.max(10, ...prev.map(item => item.zIndex)) + 1 }
           : w
       )
     );
-    setTopZ(z => z + 1);
-  }, [topZ]);
+  }, []);
+
+  useEffect(() => {
+    if (projectSlug && !isMobile) openWindow("projects");
+  }, [projectSlug, isMobile, openWindow]);
+
+  function openProject(slug: string) {
+    const next = new URLSearchParams(params);
+    next.set("project", slug);
+    setParams(next);
+    openWindow("projects");
+  }
 
   const closeWindow = useCallback((id: string) => {
+    if (id === "projects" && projectSlug) {
+      const next = new URLSearchParams(params);
+      next.delete("project");
+      setParams(next, { replace: true });
+    }
     setWindows(prev => prev.map(w => w.id === id ? { ...w, isOpen: false, isMinimized: false, isMaximized: false } : w));
-  }, []);
+  }, [params, projectSlug, setParams]);
 
   const minimizeWindow = useCallback((id: string) => {
     setWindows(prev => prev.map(w => w.id === id ? { ...w, isMinimized: true } : w));
@@ -96,22 +168,17 @@ const Index = () => {
     setWindows(prev => prev.map(w => w.id === id ? { ...w, isMaximized: !w.isMaximized } : w));
   }, []);
 
-  const focusWindow = useCallback((id: string) => {
-    setWindows(prev => prev.map(w => w.id === id ? { ...w, zIndex: topZ + 1 } : w));
-    setTopZ(z => z + 1);
-    setStartMenuOpen(false);
-  }, [topZ]);
-
   const handleTaskbarClick = useCallback((id: string) => {
     const win = windows.find(w => w.id === id);
     if (!win) return;
-    if (win.isMinimized) {
-      setWindows(prev => prev.map(w => w.id === id ? { ...w, isMinimized: false, zIndex: topZ + 1 } : w));
-      setTopZ(z => z + 1);
+    setStartMenuOpen(false);
+    setContextMenu(null);
+    if (showDesktop || win.isMinimized || windows.some(w => w.isOpen && !w.isMinimized && w.zIndex > win.zIndex)) {
+      openWindow(id);
     } else {
       minimizeWindow(id);
     }
-  }, [windows, topZ, minimizeWindow]);
+  }, [windows, minimizeWindow, openWindow, showDesktop]);
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -121,6 +188,9 @@ const Index = () => {
 
   const handleContextAction = useCallback((action: string) => {
     switch (action) {
+      case "arrange":
+        setArranged(current => !current);
+        break;
       case "refresh":
         window.location.reload();
         break;
@@ -135,13 +205,20 @@ const Index = () => {
 
   const activeWindowId = [...windows].filter(w => w.isOpen && !w.isMinimized).sort((a, b) => b.zIndex - a.zIndex)[0]?.id;
 
-  if (!booted) {
-    return <BootScreen onBootComplete={() => setBooted(true)} />;
-  }
+  const shortcuts = [
+    ...desktopIcons.map(app => ({ ...app, slug: undefined as string | undefined })),
+    ...projects.filter(project => pinned.includes(project.slug)).map(project => ({
+      id: "pin-" + project.slug, label: project.title, slug: project.slug,
+      icon: <span className="relative"><FolderOpen className="w-8 h-8" /><span className="absolute -bottom-1 -left-1 rounded-sm bg-white px-0.5 text-xs font-bold text-blue-800">↗</span></span>,
+    })),
+  ];
+  if (arranged) shortcuts.sort((a, b) => a.label.localeCompare(b.label));
+
+  const replay = bootReplay && <BootScreen onBootComplete={() => setBootReplay(false)} />;
 
   // ═══ MOBILE LAYOUT ═══
   if (isMobile) {
-    return <MobileShell />;
+    return <><MobileShell onBoot={() => setBootReplay(true)} />{replay}</>;
   }
 
   // ═══ DESKTOP LAYOUT (unchanged) ═══
@@ -161,45 +238,52 @@ const Index = () => {
       />
 
       {/* Desktop Icons */}
-      <div className="absolute top-4 left-4 flex flex-col gap-1 z-10" onClick={e => e.stopPropagation()}>
-        {desktopIcons.map((icon, i) => (
+      <div className="absolute top-4 bottom-12 left-4 w-max max-w-[calc(100%-21rem)] grid auto-cols-max grid-flow-col content-start justify-start gap-1 overflow-x-auto z-10 desktop-icons" onClick={e => e.stopPropagation()}>
+        {shortcuts.map(icon => (
           <DesktopIcon
             key={icon.id}
             icon={icon.icon}
             label={icon.label}
-            onClick={() => openWindow(icon.id)}
-            delay={i * 0.1 + 0.3}
+            onClick={() => icon.slug ? openProject(icon.slug) : openWindow(icon.id)}
+            onContextMenu={icon.slug ? event => {
+              event.preventDefault();
+              event.stopPropagation();
+              setStartMenuOpen(false);
+              setContextMenu({ x: event.clientX, y: event.clientY, slug: icon.slug });
+            } : undefined}
           />
         ))}
       </div>
 
       {/* Desktop Widget */}
-      <DesktopWidget />
+      {featured && <DesktopWidget project={featured} onOpen={() => openProject(featured.slug)} />}
 
       {/* Windows */}
-      <AnimatePresence>
-        {windows
-          .filter(w => w.isOpen)
-          .map(w => (
-            <XPWindow
-              key={w.id}
-              title={w.title}
-              icon={w.icon}
-              isActive={activeWindowId === w.id}
-              isMinimized={w.isMinimized}
-              isMaximized={w.isMaximized}
-              defaultPosition={w.defaultPosition}
-              defaultSize={w.defaultSize}
-              onClose={() => closeWindow(w.id)}
-              onMinimize={() => minimizeWindow(w.id)}
-              onMaximize={() => maximizeWindow(w.id)}
-              onFocus={() => focusWindow(w.id)}
-              zIndex={w.zIndex}
-            >
-              {windowContent[w.id]}
-            </XPWindow>
-          ))}
-      </AnimatePresence>
+      <div className="relative z-20">
+        <AnimatePresence>
+          {windows
+            .filter(w => w.isOpen)
+            .map(w => (
+              <XPWindow
+                key={w.id}
+                title={w.title}
+                icon={w.icon}
+                isActive={activeWindowId === w.id}
+                isMinimized={showDesktop || w.isMinimized}
+                isMaximized={w.isMaximized}
+                defaultPosition={w.defaultPosition}
+                defaultSize={w.defaultSize}
+                onClose={() => closeWindow(w.id)}
+                onMinimize={() => minimizeWindow(w.id)}
+                onMaximize={() => maximizeWindow(w.id)}
+                onFocus={() => openWindow(w.id)}
+                zIndex={w.zIndex}
+              >
+                {w.id === "terminal" ? <TerminalContent onOpenApp={openWindow} onBoot={() => setBootReplay(true)} /> : w.id === "projects" ? <ProjectsContent pinned={pinned} onTogglePin={togglePin} /> : windowContent[w.id]}
+              </XPWindow>
+            ))}
+        </AnimatePresence>
+      </div>
 
       {/* Context Menu */}
       {contextMenu && (
@@ -207,7 +291,12 @@ const Index = () => {
           x={contextMenu.x}
           y={contextMenu.y}
           onClose={() => setContextMenu(null)}
-          onAction={handleContextAction}
+          shortcut={Boolean(contextMenu.slug)}
+          onAction={action => {
+            if (action === "unpin" && contextMenu.slug) {
+              if (pinned.includes(contextMenu.slug)) togglePin(contextMenu.slug);
+            } else handleContextAction(action);
+          }}
         />
       )}
 
@@ -216,12 +305,24 @@ const Index = () => {
         {startMenuOpen && (
           <div onClick={e => e.stopPropagation()}>
             <StartMenu
+              onRun={() => { setRunOpen(true); setStartMenuOpen(false); }}
               onOpenWindow={openWindow}
               onClose={() => setStartMenuOpen(false)}
             />
           </div>
         )}
       </AnimatePresence>
+
+      {shortcutNotice && <p role="status" className="fixed bottom-12 left-4 z-50 bg-white p-2 text-xs">{shortcutNotice}</p>}
+      {replay}
+      {runOpen && <RunDialog targets={runTargets} onCancel={() => {
+        setRunOpen(false);
+        document.getElementById("start-button")?.focus();
+      }} onLaunch={target => {
+        setRunOpen(false);
+        if (target.kind === "Project") openProject(target.id);
+        else openWindow(target.id);
+      }} />}
 
       {/* Taskbar */}
       <div onClick={e => e.stopPropagation()}>
@@ -233,10 +334,16 @@ const Index = () => {
               title: w.title,
               icon: w.icon,
               isMinimized: w.isMinimized,
-              isActive: activeWindowId === w.id,
+              isActive: !showDesktop && activeWindowId === w.id,
             }))}
+          showDesktop={showDesktop}
+          onToggleDesktop={() => {
+            setShowDesktop(current => !current);
+            setStartMenuOpen(false);
+            setContextMenu(null);
+          }}
           onWindowClick={handleTaskbarClick}
-          onStartClick={() => setStartMenuOpen(prev => !prev)}
+          onStartClick={() => { setContextMenu(null); setStartMenuOpen(prev => !prev); }}
           startMenuOpen={startMenuOpen}
         />
       </div>

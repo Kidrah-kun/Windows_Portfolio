@@ -16,9 +16,11 @@ interface TaskbarProps {
   onWindowClick: (id: string) => void;
   onStartClick: () => void;
   startMenuOpen: boolean;
+  showDesktop: boolean;
+  onToggleDesktop: () => void;
 }
 
-const Taskbar = ({ windows, onWindowClick, onStartClick }: TaskbarProps) => {
+const Taskbar = ({ windows, onWindowClick, onStartClick, showDesktop, onToggleDesktop }: TaskbarProps) => {
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -31,6 +33,7 @@ const Taskbar = ({ windows, onWindowClick, onStartClick }: TaskbarProps) => {
       {/* Start Button */}
       <motion.button
         className="xp-start-btn h-full px-3 flex items-center gap-1.5 font-bold text-sm text-primary-foreground"
+        id="start-button"
         onClick={onStartClick}
         whileTap={{ scale: 0.97 }}
         style={{ minWidth: 100 }}
@@ -41,6 +44,12 @@ const Taskbar = ({ windows, onWindowClick, onStartClick }: TaskbarProps) => {
 
       {/* Quick Launch Divider */}
       <div className="w-px h-6 mx-1 opacity-30" style={{ backgroundColor: "hsl(0, 0%, 80%)" }} />
+
+      <button className="mx-1 grid h-8 w-8 shrink-0 place-items-center rounded-sm text-white hover:bg-white/20 disabled:opacity-50"
+        title={showDesktop ? "Restore windows" : "Show desktop"} aria-label={showDesktop ? "Restore windows" : "Show desktop"}
+        aria-pressed={showDesktop} disabled={!showDesktop && !windows.some(w => !w.isMinimized)} onClick={onToggleDesktop}>
+        <Monitor size={20} className="fill-sky-700 stroke-sky-100" />
+      </button>
 
       {/* Taskbar Windows */}
       <div className="flex-1 flex items-center gap-1 px-1 overflow-hidden">

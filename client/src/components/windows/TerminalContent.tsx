@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { getProjects } from "@/lib/content";
 import { motion } from "framer-motion";
 
 const commands: Record<string, string | ((args: string[]) => string)> = {
@@ -6,6 +7,8 @@ const commands: Record<string, string | ((args: string[]) => string)> = {
   help          - Show this help message
   about         - About me
   skills        - List my skills  
+  boot          - Replay the startup animation
+  open <name>   - Open an app or show project details
   projects      - Show my projects
   contact       - Contact info
   education     - My education
@@ -41,15 +44,8 @@ const commands: Record<string, string | ((args: string[]) => string)> = {
 └────────────────────────────────────────────────┘
 `,
 
-  projects: `
-📁 Projects Directory:
-├── 🎌 Anime Style Interview App  [React, Node.js, MongoDB, Groq]  Jan 2026
-├── 📚 Library Management System  [React, Node.js, MongoDB, JWT]   Nov 2025
-├── 💰 Finance Management App     [React, Recharts]                May 2025
-└── 💻 Portfolio OS                [React, TypeScript, Tailwind]    Mar 2026
-
-Type 'open <project>' for details.
-`,
+  projects: () => getProjects().map(project => project.title).join("\n") +
+    "\n\nType 'open <project title>' for details.",
 
   education: `
 🎓 Education:
@@ -123,7 +119,7 @@ Type 'open resume' in desktop to see full version
 `,
 };
 
-const TerminalContent = () => {
+const TerminalContent = ({ onOpenApp, onBoot }: { onOpenApp: (id: string) => void; onBoot: () => void }) => {
   const [history, setHistory] = useState<{ input: string; output: string }[]>([
     { input: "", output: `Hardik's Terminal v1.0 [Version 10.0.2026]
 (C) Portfolio XP Corp. All rights reserved.
@@ -153,16 +149,28 @@ Welcome, visitor! Type 'help' for available commands.
 
     let output: string;
 
-    if (trimmed === "cat resume") {
+    if (trimmed === "boot") {
+      onBoot();
+      output = "Boot animation replayed.";
+    } else if (trimmed === "cat resume") {
       output = commands["cat resume"] as string;
     } else if (base === "echo") {
-      output = parts.slice(1).join(" ") || "";
+      output = cmd.trimStart().slice(4).trimStart();
     } else if (base === "date") {
       output = new Date().toString();
     } else if (base === "cd") {
       output = `Changed directory to ${parts[1] || "~"}`;
     } else if (base === "open") {
-      output = `🚀 Opening ${parts[1] || "nothing"}... (use desktop icons instead!)`;
+      const name = parts.slice(1).join(" ").trim();
+      const apps = ["about", "projects", "resume", "contact", "experience", "certificates", "techstack"];
+      if (apps.includes(name)) {
+        onOpenApp(name);
+        output = `Opening ${name}...`;
+      } else {
+        const project = getProjects().find(item => item.title.toLowerCase() === name);
+        output = project ? `${project.title}\n${project.description}` :
+          `Use open with an app name (${apps.join(", ")}) or a title from projects.`;
+      }
     } else if (trimmed === "sudo" || trimmed.startsWith("sudo ")) {
       output = "🚫 Nice try! You don't have admin privileges on this portfolio. 😄";
     } else if (trimmed === "rm -rf /") {
@@ -171,7 +179,7 @@ Welcome, visitor! Type 'help' for available commands.
       output = "👋 You can't exit the matrix! Close the window instead.";
     } else if (trimmed === "hire hardik" || trimmed === "hire") {
       output = "✅ Great choice! Send an email to hardik.hathwal2024@nst.rishihood.edu.in 🚀\nOr check out github.com/Kidrah-kun";
-    } else if (commands[base]) {
+    } else if (Object.prototype.hasOwnProperty.call(commands, base)) {
       const result = commands[base];
       output = typeof result === "function" ? result(parts.slice(1)) : result;
     } else if (trimmed === "") {
@@ -207,9 +215,11 @@ Welcome, visitor! Type 'help' for available commands.
         setInput("");
       }
     } else if (e.key === "Tab") {
-      e.preventDefault();
       const matches = Object.keys(commands).filter(c => c.startsWith(input.toLowerCase()));
-      if (matches.length === 1) setInput(matches[0]);
+      if (!e.shiftKey && matches.length === 1 && matches[0] !== input) {
+        e.preventDefault();
+        setInput(matches[0]);
+      }
     }
   };
 
@@ -257,7 +267,7 @@ Welcome, visitor! Type 'help' for available commands.
             />
             {!input && (
               <motion.span
-                className="absolute left-0 top-0 w-2 h-4"
+                className="pointer-events-none absolute left-0 top-0 w-2 h-4 motion-reduce:hidden"
                 style={{ background: "#4EC9B0" }}
                 animate={{ opacity: [1, 0] }}
                 transition={{ duration: 0.6, repeat: Infinity }}

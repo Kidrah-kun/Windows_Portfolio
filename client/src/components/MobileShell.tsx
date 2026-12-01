@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   User, Code, FolderOpen, FileText, Mail, Terminal,
@@ -34,7 +35,6 @@ const appContent: Record<string, React.ReactNode> = {
   experience: <ExperienceContent />,
   resume: <ResumeContent />,
   contact: <ContactContent />,
-  terminal: <TerminalContent />,
 };
 
 const appTitles: Record<string, string> = {
@@ -48,9 +48,17 @@ const appTitles: Record<string, string> = {
   terminal: "Terminal",
 };
 
-const MobileShell = () => {
+const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
+  const [params, setParams] = useSearchParams();
+  const projectSlug = params.get("project");
+  function leaveProject() {
+    if (!projectSlug) return;
+    const next = new URLSearchParams(params);
+    next.delete("project");
+    setParams(next, { replace: true });
+  }
   const [time, setTime] = useState(new Date());
-  const [activeApp, setActiveApp] = useState<string | null>(null);
+  const [activeApp, setActiveApp] = useState<string | null>(projectSlug ? "projects" : null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [batteryLevel] = useState(87);
   const touchStartY = useRef(0);
@@ -60,7 +68,10 @@ const MobileShell = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => { if (projectSlug) setActiveApp("projects"); }, [projectSlug]);
+
   const handleBack = () => {
+    if (activeApp === "projects" && projectSlug) { leaveProject(); return; }
     if (activeApp) {
       setActiveApp(null);
     } else if (drawerOpen) {
@@ -69,13 +80,13 @@ const MobileShell = () => {
   };
 
   const handleHome = () => {
+    leaveProject();
     setActiveApp(null);
     setDrawerOpen(false);
   };
 
   const handleAppOpen = (id: string) => {
     setActiveApp(id);
-    setDrawerOpen(false);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -87,14 +98,14 @@ const MobileShell = () => {
     if (deltaY > 80 && !activeApp && !drawerOpen) {
       setDrawerOpen(true);
     }
-    if (deltaY < -80 && drawerOpen) {
+    if (deltaY < -80 && drawerOpen && !activeApp) {
       setDrawerOpen(false);
     }
   };
 
   return (
     <div
-      className="h-screen w-screen overflow-hidden relative select-none flex flex-col"
+      className="h-dvh w-screen overflow-hidden relative select-none flex flex-col"
       style={{ background: "#000" }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -149,7 +160,6 @@ const MobileShell = () => {
                   className="text-center mb-8"
                   initial={{ y: -20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.2 }}
                 >
                   <p className="text-6xl font-light text-white drop-shadow-lg tracking-tight" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.4)" }}>
                     {time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -169,7 +179,6 @@ const MobileShell = () => {
                   }}
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, #1a1a2e, #16213e)", border: "2px solid rgba(255,255,255,0.3)" }}>
@@ -198,9 +207,8 @@ const MobileShell = () => {
                   className="flex gap-5"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.5 }}
                 >
-                  {apps.slice(0, 4).map((app) => (
+                  {["projects", "experience", "resume", "contact"].map(id => apps.find(app => app.id === id)!).map((app) => (
                     <button
                       key={app.id}
                       className="flex flex-col items-center gap-1.5"
@@ -221,14 +229,14 @@ const MobileShell = () => {
               </div>
 
               {/* Swipe up indicator */}
-              <motion.div
+              <motion.button
+                onClick={() => setDrawerOpen(true)}
                 className="flex flex-col items-center pb-4"
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
+                aria-label="All apps"
               >
                 <ChevronUp className="w-5 h-5 text-white/50" />
-                <span className="text-[9px] text-white/40">Swipe up for all apps</span>
-              </motion.div>
+                <span className="text-[9px] text-white/40">All apps</span>
+              </motion.button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -252,14 +260,13 @@ const MobileShell = () => {
                 </div>
                 <h2 className="text-base font-semibold text-white/90 text-center mb-6">All Apps</h2>
                 <div className="grid grid-cols-3 gap-y-6 gap-x-4 px-8">
-                  {apps.map((app, i) => (
+                  {apps.map(app => (
                     <motion.button
                       key={app.id}
                       className="flex flex-col items-center gap-2"
                       onClick={() => handleAppOpen(app.id)}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
                       whileTap={{ scale: 0.9 }}
                     >
                       <div
@@ -297,6 +304,7 @@ const MobileShell = () => {
                 }}
               >
                 <button
+                  aria-label="Back"
                   onClick={handleBack}
                   className="w-7 h-7 flex items-center justify-center rounded-md active:bg-white/20"
                 >
@@ -306,7 +314,8 @@ const MobileShell = () => {
                   {appTitles[activeApp] || activeApp}
                 </span>
                 <button
-                  onClick={() => setActiveApp(null)}
+                  aria-label="Close"
+                  onClick={() => { leaveProject(); setActiveApp(null); }}
                   className="text-[10px] text-white/80 px-2 py-1 rounded-md active:bg-white/20"
                 >
                   ✕
@@ -318,7 +327,7 @@ const MobileShell = () => {
                 className="flex-1 overflow-auto"
                 style={{ background: activeApp === "terminal" ? "#0C0C0C" : "#f0f0f0" }}
               >
-                {appContent[activeApp]}
+                {activeApp === "terminal" ? <TerminalContent onOpenApp={handleAppOpen} onBoot={onBoot} /> : appContent[activeApp]}
               </div>
             </motion.div>
           )}
@@ -336,19 +345,22 @@ const MobileShell = () => {
         }}
       >
         <button
+          aria-label="Back"
           onClick={handleBack}
           className="w-10 h-10 flex items-center justify-center rounded-full active:bg-white/10"
         >
           <ChevronLeft className="w-5 h-5 text-white/70" />
         </button>
         <button
+          aria-label="Home"
           onClick={handleHome}
           className="w-10 h-10 flex items-center justify-center rounded-full active:bg-white/10"
         >
           <Home className="w-5 h-5 text-white/70" />
         </button>
         <button
-          onClick={() => { if (!activeApp) setDrawerOpen(prev => !prev); }}
+          aria-label="All apps"
+          onClick={() => { leaveProject(); setDrawerOpen(activeApp ? true : !drawerOpen); setActiveApp(null); }}
           className="w-10 h-10 flex items-center justify-center rounded-full active:bg-white/10"
         >
           <LayoutGrid className="w-5 h-5 text-white/70" />

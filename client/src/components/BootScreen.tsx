@@ -2,6 +2,18 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import WindowsLogo from "./WindowsLogo";
 
+const biosText = [
+  "PORTFOLIO BIOS v4.2.0",
+  "Copyright (C) 2024, Dev Corp.",
+  "",
+  "Checking RAM.......... 16384 MB OK",
+  "Detecting Hard Drive... 1TB SSD OK",
+  "Loading Creative Modules... OK",
+  "Initializing Portfolio OS...",
+  "",
+  "Starting Portfolio XP..."
+];
+
 interface BootScreenProps {
   onBootComplete: () => void;
 }
@@ -11,54 +23,36 @@ const BootScreen = ({ onBootComplete }: BootScreenProps) => {
   const [progress, setProgress] = useState(0);
   const [biosLines, setBiosLines] = useState<string[]>([]);
 
-  const biosText = [
-    "PORTFOLIO BIOS v4.2.0",
-    "Copyright (C) 2024, Dev Corp.",
-    "",
-    "Checking RAM.......... 16384 MB OK",
-    "Detecting Hard Drive... 1TB SSD OK",
-    "Loading Creative Modules... OK",
-    "Initializing Portfolio OS...",
-    "",
-    "Press DEL to enter SETUP, F12 for Boot Menu",
-    "",
-    "Starting Portfolio XP..."
-  ];
-
   useEffect(() => {
     let lineIndex = 0;
     const interval = setInterval(() => {
-      if (lineIndex < biosText.length) {
-        setBiosLines(prev => [...prev, biosText[lineIndex]]);
-        lineIndex++;
-      } else {
-        clearInterval(interval);
-        setTimeout(() => setPhase("loading"), 400);
-      }
+      const line = biosText[lineIndex++];
+      setBiosLines(prev => [...prev, line]);
+      if (lineIndex === biosText.length) clearInterval(interval);
     }, 150);
-    return () => clearInterval(interval);
+    const timer = setTimeout(() => setPhase("loading"), biosText.length * 150 + 400);
+    return () => { clearInterval(interval); clearTimeout(timer); };
   }, []);
 
   useEffect(() => {
-    if (phase === "loading") {
-      const interval = setInterval(() => {
-        setProgress(prev => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setTimeout(() => setPhase("welcome"), 300);
-            return 100;
-          }
-          return prev + Math.random() * 8 + 2;
-        });
-      }, 80);
-      return () => clearInterval(interval);
-    }
+    if (phase !== "loading") return;
+    const interval = setInterval(() => {
+      const increment = Math.random() * 8 + 2;
+      setProgress(prev => Math.min(100, prev + increment));
+    }, 80);
+    return () => clearInterval(interval);
   }, [phase]);
 
   useEffect(() => {
-    if (phase === "welcome") {
-      setTimeout(onBootComplete, 2200);
-    }
+    if (progress !== 100) return;
+    const timer = setTimeout(() => setPhase("welcome"), 300);
+    return () => clearTimeout(timer);
+  }, [progress]);
+
+  useEffect(() => {
+    if (phase !== "welcome") return;
+    const timer = setTimeout(onBootComplete, 2200);
+    return () => clearTimeout(timer);
   }, [phase, onBootComplete]);
 
   return (
@@ -67,7 +61,7 @@ const BootScreen = ({ onBootComplete }: BootScreenProps) => {
       {phase === "bios" && (
         <motion.div
           key="bios"
-          className="fixed inset-0 z-50 flex flex-col p-4 sm:p-8 font-pixel"
+          className="fixed inset-0 z-[100000] flex flex-col p-4 sm:p-8 font-pixel"
           style={{ backgroundColor: "#000" }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
@@ -96,7 +90,7 @@ const BootScreen = ({ onBootComplete }: BootScreenProps) => {
       {phase === "loading" && (
         <motion.div
           key="loading"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center"
+          className="fixed inset-0 z-[100000] flex flex-col items-center justify-center"
           style={{ backgroundColor: "#000" }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -177,7 +171,7 @@ const BootScreen = ({ onBootComplete }: BootScreenProps) => {
       {phase === "welcome" && (
         <motion.div
           key="welcome"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
+          className="fixed inset-0 z-[100000] flex flex-col items-center justify-center overflow-hidden"
           style={{
             background: "linear-gradient(180deg, #0050D4 0%, #003399 50%, #002266 100%)",
           }}

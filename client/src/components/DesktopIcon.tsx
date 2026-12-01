@@ -1,33 +1,25 @@
-import { ReactNode } from "react";
-import { motion } from "framer-motion";
+import type { MouseEventHandler, ReactNode } from "react";
 
-interface DesktopIconProps {
+interface Props {
   icon: ReactNode;
   label: string;
   onClick: () => void;
-  delay?: number;
+  onContextMenu?: MouseEventHandler<HTMLButtonElement>;
 }
 
-const DesktopIcon = ({ icon, label, onClick, delay = 0 }: DesktopIconProps) => {
+export default function DesktopIcon({ icon, label, onClick, onContextMenu }: Props) {
   return (
-    <motion.button
-      className="flex flex-col items-center gap-1 p-2 rounded-sm w-20 group focus:outline-none"
-      onClick={onClick}
-      onDoubleClick={onClick}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, type: "spring", stiffness: 300, damping: 20 }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-    >
-      <div className="w-12 h-12 flex items-center justify-center text-primary-foreground drop-shadow-lg group-hover:animate-float group-focus:bg-primary/20 rounded-sm">
-        {icon}
-      </div>
-      <span className="text-[11px] text-primary-foreground font-medium text-center leading-tight drop-shadow-md px-1 py-0.5 group-focus:bg-primary/40 rounded-sm">
-        {label}
-      </span>
-    </motion.button>
+    <button className="desktop-shortcut flex w-24 shrink-0 flex-col items-center gap-1 rounded p-1 text-white"
+      title={label} aria-label={label} onClick={onClick} onContextMenu={onContextMenu}
+      onKeyDown={e => {
+        if (onContextMenu && (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))) {
+          e.preventDefault();
+          const bounds = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, clientX: bounds.left, clientY: bounds.bottom }));
+        }
+      }}>
+      <span aria-hidden="true" className="grid h-12 w-12 place-items-center drop-shadow-md">{icon}</span>
+      <span className="line-clamp-2 text-center text-xs font-medium leading-tight">{label}</span>
+    </button>
   );
-};
-
-export default DesktopIcon;
+}
