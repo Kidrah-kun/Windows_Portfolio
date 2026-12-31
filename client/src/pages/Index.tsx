@@ -84,7 +84,6 @@ const Index = () => {
   const [params, setParams] = useSearchParams();
   const projectSlug = params.get("project");
   const projects = useMemo(getProjects, []);
-  const featured = projects.find(p => p.slug === "anime-interview-app") ?? projects[0];
   const runTargets: RunTarget[] = [
     ...desktopIcons.map(app => ({ id: app.id, label: app.label, kind: "App" as const })),
     ...projects.map(p => ({ id: p.slug, label: p.title, kind: "Project" as const })),
@@ -238,7 +237,7 @@ const Index = () => {
       />
 
       {/* Desktop Icons */}
-      <div className="absolute top-4 bottom-12 left-4 w-max max-w-[calc(100%-21rem)] grid auto-cols-max grid-flow-col content-start justify-start gap-1 overflow-x-auto z-10 desktop-icons" onClick={e => e.stopPropagation()}>
+      <div className="absolute top-4 bottom-12 left-4 w-max max-w-[calc(100%-21rem)] lg:max-w-[calc(100%-23rem)] xl:max-w-[calc(100%-27rem)] grid auto-cols-max grid-flow-col content-start justify-start gap-1 overflow-x-auto z-10 desktop-icons" onClick={e => e.stopPropagation()}>
         {shortcuts.map(icon => (
           <DesktopIcon
             key={icon.id}
@@ -256,7 +255,7 @@ const Index = () => {
       </div>
 
       {/* Desktop Widget */}
-      {featured && <DesktopWidget project={featured} onOpen={() => openProject(featured.slug)} />}
+      <DesktopWidget onOpen={openProject} />
 
       {/* Windows */}
       <div className="relative z-20">

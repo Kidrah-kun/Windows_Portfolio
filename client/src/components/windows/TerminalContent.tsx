@@ -64,7 +64,7 @@ const commands: Record<string, string | ((args: string[]) => string)> = {
   contact: `
 📬 Contact Information:
 ─────────────────────────
-📧 Email:    hardik.hathwal2024@nst.rishihood.edu.in
+📧 Email:    hardikhathwal.work@gmail.com
 📱 Phone:    +91 8909656869
 🐙 GitHub:   github.com/Kidrah-kun
 💼 LinkedIn: linkedin.com/in/hardik-hathwal-5098b2316
@@ -100,17 +100,9 @@ Education: B.Tech AI, Newton School of Technology
 GPA: 7.2/10.0
 
 Projects:
-• Anime Style Interview App (Jan 2026)
-  - AI interview platform with Groq/Llama 3.3
-  - Improved system efficiency by 35%
-
-• Library Management System (Nov 2025)
-  - Full-stack with JWT auth
-  - Reduced manual errors by 30%
-
-• Finance Management App (May 2025)
-  - React + Recharts dashboard
-  - Reduced load time by 25%
+• Ani-Interview — React, Express, Prisma and Groq
+• Agent Reliability Lab — 520 synthetic trials
+• Malware classification — 0.9879 test ROC AUC on EMBER 2018
 
 Skills: React, Node.js, MongoDB, Python, TypeScript
         GenAI, LLMs, Git, Prisma ORM
@@ -178,7 +170,7 @@ Welcome, visitor! Type 'help' for available commands.
     } else if (trimmed === "exit" || trimmed === "quit") {
       output = "👋 You can't exit the matrix! Close the window instead.";
     } else if (trimmed === "hire hardik" || trimmed === "hire") {
-      output = "✅ Great choice! Send an email to hardik.hathwal2024@nst.rishihood.edu.in 🚀\nOr check out github.com/Kidrah-kun";
+      output = "✅ Great choice! Send an email to hardikhathwal.work@gmail.com 🚀\nOr check out github.com/Kidrah-kun";
     } else if (Object.prototype.hasOwnProperty.call(commands, base)) {
       const result = commands[base];
       output = typeof result === "function" ? result(parts.slice(1)) : result;

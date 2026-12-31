@@ -8,6 +8,7 @@ export interface Project {
   tech: string[];
   github: string;
   live?: string;
+  evidence?: string;
   stars: number;
   forks: number;
   category: string;
@@ -36,6 +37,12 @@ export interface Certification {
   order: number;
 }
 
+const priority = ["anime-interview-app", "agent-reliability-lab", "malware-detection-ml", "aiden-website", "shortlist", "kidrah"];
+function rank(project: Project) {
+  const index = priority.indexOf(project.slug);
+  return index < 0 ? priority.length + Number(project.id) : index;
+}
+
 export const getProjects = (): Project[] => {
   const files = import.meta.glob('../contents/projects/*.mdx', { query: '?raw', import: 'default', eager: true });
   return Object.entries(files).map(([path, content]) => {
@@ -54,7 +61,7 @@ export const getProjects = (): Project[] => {
       highlights: attributes.highlights || [],
       tech: attributes.tech || [],
     } as Project;
-  }).sort((a, b) => parseInt(a.id || "99") - parseInt(b.id || "99"));
+  }).sort((a, b) => rank(a) - rank(b));
 };
 
 export const getEducation = (): Education[] => {

@@ -1,3 +1,4 @@
+import SelectedWork from "./SelectedWork";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -148,16 +149,16 @@ const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
           {!activeApp && !drawerOpen && (
             <motion.div
               key="homescreen"
-              className="absolute inset-0 flex flex-col"
+              className="absolute inset-0 flex flex-col overflow-y-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
               {/* Clock Widget */}
-              <div className="flex-1 flex flex-col items-center justify-center px-6">
+              <div className="flex-1 flex flex-col items-center justify-center px-3 py-4 [@media(max-height:620px)]:py-1">
                 <motion.div
-                  className="text-center mb-8"
+                  className="text-center mb-4 [@media(max-height:810px)]:hidden"
                   initial={{ y: -20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                 >
@@ -171,9 +172,9 @@ const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
 
                 {/* Profile Card */}
                 <motion.div
-                  className="w-full max-w-xs rounded-2xl p-4 mb-6"
+                  className="w-full max-w-xs rounded-2xl p-4 mb-6 [@media(max-height:620px)]:mb-2"
                   style={{
-                    background: "rgba(255,255,255,0.15)",
+                    background: "rgba(8,31,67,0.91)",
                     backdropFilter: "blur(16px)",
                     border: "1px solid rgba(255,255,255,0.2)",
                   }}
@@ -186,9 +187,10 @@ const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
                     </div>
                     <div>
                       <p className="text-white font-semibold text-sm">Hardik Hathwal</p>
-                      <p className="text-white/60 text-xs">B.Tech AI | Full-Stack Dev</p>
+                      <p className="text-white text-xs">Full-stack and applied AI</p>
                     </div>
                   </div>
+                  <div className="text-white"><SelectedWork /></div>
                   <div className="flex gap-3 mt-3">
                     <a href="https://github.com/Kidrah-kun" target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs text-white/90 font-medium" style={{ background: "rgba(255,255,255,0.1)" }}>
                       <Github className="w-3.5 h-3.5" /> GitHub
@@ -215,7 +217,7 @@ const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
                       onClick={() => handleAppOpen(app.id)}
                     >
                       <div
-                        className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg"
+                        className="w-14 h-14 [@media(max-height:620px)]:size-10 rounded-2xl flex items-center justify-center text-white shadow-lg"
                         style={{ background: `linear-gradient(135deg, ${app.color}, ${app.color}CC)` }}
                       >
                         {app.icon}
@@ -246,7 +248,7 @@ const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
           {drawerOpen && !activeApp && (
             <motion.div
               key="drawer"
-              className="absolute inset-0 flex flex-col"
+              className="absolute inset-0 flex flex-col overflow-y-auto"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -270,7 +272,7 @@ const MobileShell = ({ onBoot }: { onBoot: () => void }) => {
                       whileTap={{ scale: 0.9 }}
                     >
                       <div
-                        className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg"
+                        className="w-14 h-14 [@media(max-height:620px)]:size-10 rounded-2xl flex items-center justify-center text-white shadow-lg"
                         style={{ background: `linear-gradient(135deg, ${app.color}, ${app.color}CC)` }}
                       >
                         {app.icon}

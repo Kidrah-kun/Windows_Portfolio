@@ -4,8 +4,7 @@ import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import { getProjects, getEducation, getSkills, getCertifications, getExperiences } from "@/lib/content";
 
-const resumeFileId = "1vfalasgy-l-nFxmIMBktlRpe2rhEQjJi";
-const downloadUrl = `https://drive.google.com/uc?export=download&id=${resumeFileId}`;
+const downloadUrl = "/Hardik-Hathwal.pdf";
 
 const ResumeContent = () => {
   const education = useMemo(() => getEducation(), []);
@@ -19,18 +18,17 @@ const ResumeContent = () => {
       <div className="flex items-center justify-between p-1 rounded-sm" style={{ background: "hsl(210, 15%, 88%)", border: "1px solid hsl(210, 15%, 78%)" }}>
         <div className="flex gap-1">
           <a 
-            href={downloadUrl}
+            href={downloadUrl} download
             target="_blank"
             rel="noopener noreferrer"
             className="xp-btn text-[11px] flex items-center gap-1 no-underline text-foreground"
           >
             <Download className="w-3 h-3" /> Download PDF
           </a>
-          <a href={`https://drive.google.com/file/d/${resumeFileId}/view`} target="_blank" rel="noopener noreferrer" className="xp-btn text-[11px] flex items-center gap-1">
+          <a href="/resume.html" target="_blank" rel="noopener noreferrer" className="xp-btn text-[11px] flex items-center gap-1">
             <Eye className="w-3 h-3" /> Preview
           </a>
         </div>
-        <span className="text-[11px] text-muted-foreground">Last updated: March 2026</span>
       </div>
 
       {/* Resume Preview Card */}
@@ -44,9 +42,9 @@ const ResumeContent = () => {
           >
             HARDIK HATHWAL
           </motion.h2>
-          <p className="text-sm text-muted-foreground mt-1">AI-Focused Full-Stack Developer</p>
+          <p className="text-sm text-muted-foreground mt-1">Full-stack engineering and applied AI</p>
           <p className="text-xs text-muted-foreground mt-1">
-            hardik.hathwal2024@nst.rishihood.edu.in | +91 8909656869 | github.com/HardikHathwal
+            <a href="mailto:hardikhathwal.work@gmail.com">hardikhathwal.work@gmail.com</a> · <a href="https://github.com/Kidrah-kun">github.com/Kidrah-kun</a>
           </p>
         </div>
 
@@ -57,10 +55,7 @@ const ResumeContent = () => {
           </h3>
           <div className="ml-6 text-sm text-foreground leading-relaxed">
             <p>
-              AI-focused full-stack developer building scalable, production-ready applications integrating LLMs and real-time systems.
-              Experienced in designing end-to-end architectures using React, Node.js, and MongoDB with AI-driven features.
-              Strong in algorithmic problem solving (100+ DSA problems) and building immersive, user-centric platforms combining
-              software engineering with generative AI.
+              I study artificial intelligence at Newton School of Technology, Rishihood University, and expect to graduate in 2028. At AIDEN I built React learning tools and an Express API. At NIT Jalandhar I compared models for static file classification and used SHAP to interpret predictions. I’m looking for internships and early-career roles in full-stack engineering and applied AI.
             </p>
           </div>
         </div>
@@ -191,7 +186,7 @@ const ResumeContent = () => {
           <p className="text-xs text-muted-foreground">Download the PDF version with complete details</p>
         </div>
         <a 
-          href={downloadUrl}
+          href={downloadUrl} download
           target="_blank"
           rel="noopener noreferrer"
           className="xp-btn px-4 py-2 font-bold flex items-center gap-2 no-underline text-foreground"
