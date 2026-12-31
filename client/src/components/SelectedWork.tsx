@@ -1,6 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 
+import { getProjects } from "@/lib/content";
+
+const demos = getProjects().filter(p => p.live && ["agent-reliability-lab", "shortlist"].includes(p.slug));
+
 const highlights = [
   ["anime-interview-app", "Ani-Interview", "React, Express and MongoDB"],
   ["agent-reliability-lab", "Agent Reliability Lab", "520 synthetic trials across six suites"],
@@ -24,7 +28,16 @@ export default function SelectedWork({ onOpen }: { onOpen?: (slug: string) => vo
           <ArrowRight size={14} aria-hidden />
         </button>)}
     </div>
-    <div className="mt-3 flex justify-between text-sm font-semibold underline underline-offset-2">
+    <nav aria-label="Live demos" className="mt-2 flex items-center justify-between gap-2 text-xs xl:text-sm">
+      <strong>Try</strong>
+      {demos.map(project => (
+        <a key={project.slug} href={project.live} target="_blank" rel="noreferrer"
+          className="py-1 underline underline-offset-2">
+          {project.slug === "shortlist" ? "Shortlist" : "Agent report"} ↗
+        </a>
+      ))}
+    </nav>
+    <div className="mt-2 flex justify-between text-sm font-semibold underline underline-offset-2">
       <a href="/Hardik-Hathwal.pdf" target="_blank" rel="noreferrer">Résumé (PDF)</a>
       <a href="mailto:hardikhathwal.work@gmail.com">Email me</a>
     </div>

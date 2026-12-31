@@ -4,6 +4,8 @@
 
 Explore projects, experience and certificates through a desktop interface. Open two windows, bring the first one forward, then minimize and restore it from the taskbar. On a phone, the same portfolio uses a [mobile layout](client/src/components/MobileShell.tsx).
 
+[Try Shortlist](https://shortlist-three-pi.vercel.app/) · [Explore the Agent Reliability Lab report](https://agent-reliability-lab-three.vercel.app/)
+
 ## How the interface fits together
 
 - [XPWindow](client/src/components/XPWindow.tsx) handles individual windows. [Taskbar](client/src/components/Taskbar.tsx) and [StartMenu](client/src/components/StartMenu.tsx) provide navigation.
