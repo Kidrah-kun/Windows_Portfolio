@@ -28,12 +28,12 @@ export default function SelectedWork({ onOpen }: { onOpen?: (slug: string) => vo
           <ArrowRight size={14} aria-hidden />
         </button>)}
     </div>
-    <nav aria-label="Live demos" className="mt-2 flex items-center justify-between gap-2 text-xs xl:text-sm">
+    <nav aria-label="Live projects" className="mt-2 flex items-center justify-between gap-2 text-xs xl:text-sm">
       <strong>Try</strong>
       {demos.map(project => (
         <a key={project.slug} href={project.live} target="_blank" rel="noreferrer"
           className="py-1 underline underline-offset-2">
-          {project.slug === "shortlist" ? "Shortlist" : "Agent report"} ↗
+          {project.slug === "shortlist" ? "Shortlist" : "Agent Lab"} ↗
         </a>
       ))}
     </nav>

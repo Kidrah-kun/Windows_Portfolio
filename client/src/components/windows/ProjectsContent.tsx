@@ -8,7 +8,7 @@ function ProjectLinks({ project }: { project: Project }) {
   return <>
     {project.github && <a className="project-link" href={project.github} target="_blank" rel="noreferrer"><Github size={14} /> GitHub</a>}
     {project.evidence && <a className="project-link" href={project.evidence} target="_blank" rel="noreferrer"><ExternalLink size={14} /> View results</a>}
-    {project.live && <a className="project-link" href={project.live} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Live demo</a>}
+    {project.live && <a className="project-link" href={project.live} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open app</a>}
   </>;
 }
 
