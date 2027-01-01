@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardik Hathwal · Engineering portfolio</title>
+<meta name="description" content="A quick look at Hardik Hathwal’s engineering experience, project decisions and evaluation results.">
+<style>
+*{box-sizing:border-box}body{font:17px/1.55 system-ui,sans-serif;color:#152249;background:#f5f6fc;margin:0}
+main,nav,footer{width:min(92%,1050px);margin:auto}nav,footer,.links,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:12px 21px}
+nav,footer{padding:24px 0;font-size:15px}nav a:first-child{margin-right:auto}
+a{color:#273e97;font-weight:650;text-underline-offset:4px}
+header{border-radius:18px;background:#18254d;color:white;padding:clamp(22px,5vw,56px);position:relative;overflow:hidden}
+header img{float:right;width:21%;aspect-ratio:1;object-fit:cover;border-radius:100%;margin:0 0 14px 15px}
+header p{max-width:630px;color:#e1e7ff}header a{color:#bbe5ff}
+h1,h2,h3{line-height:1.12;letter-spacing:-.04em;margin:0}h1{font-size:clamp(34px,6vw,68px)}h2{font-size:32px;margin:38px 0 18px}h3{font-size:26px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:30px}p{margin:10px 0 15px}.roles p{margin-bottom:0}small{color:#465581;font-size:14px}
+article{display:grid;grid-template-columns:34% 1fr;gap:4%;padding:30px 0;border-top:1px solid #c3cce0}
+article img{width:100%;border-radius:10px;max-height:300px;object-fit:contain;background:#17213a}article p{max-width:64ch}
+button{font:inherit;border-radius:24px;border:1px solid #7180ab;color:#172752;background:white;cursor:pointer;padding:7px 16px}
+button[aria-pressed=true]{background:#22377f;color:white}.filters{gap:8px;margin-bottom:22px}
+summary{cursor:pointer;color:#23397f;font-weight:650}details{margin:14px 0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff8c40;outline-offset:4px}
+[hidden]{display:none}footer{border-top:1px solid #c3cce0}
+@media(max-width:680px){.roles,article{display:block}.roles div+div{margin-top:20px}article img{margin-bottom:15px}button{font-size:14px;padding:8px 12px}nav{gap:8px 14px}header img{width:22%}body{font-size:16px}}
+@media print{nav,button,footer,.filters,article img{display:none}article{display:block;break-inside:avoid}header{background:white;color:#152249;padding:0}header p,header a{color:inherit}}
+</style>
+<nav><a href="/">Interactive desktop</a><a href="/Hardik-Hathwal.pdf">Résumé (PDF)</a><a href="https://github.com/Kidrah-kun">GitHub</a></nav>
+<main><header><img src="/profile.png" alt=""><h1>Hardik Hathwal</h1>
+<p>Full-stack engineering and applied AI · B.Tech AI, 2028<br>Newton School of Technology, Rishihood University</p>
+<p>I build web applications and test how AI systems behave when a tool fails. I’m looking for internships and early-career roles.</p>
+<div class="links"><a href="mailto:hardikhathwal.work@gmail.com">Email me</a><a href="https://www.linkedin.com/in/hardik-hathwal/">LinkedIn</a><a href="#work">Selected work ↓</a></div></header>
+<h2>Experience</h2><div class="roles">
+<div><strong>NIT Jalandhar</strong><br><small>AI &amp; Cybersecurity Research Intern · Jun–Jul 2026</small><p>Compared three classifiers on Windows file features. Used SHAP to explain which features contributed to predictions.</p></div>
+<div><strong>AIDEN</strong><br><small>Full-Stack Web Developer Intern · Jun–Jul 2025</small><p>Built interactive learning tools, an MDX publishing workflow and an Express API backed by MongoDB.</p></div></div>
+<h2 id="work">Selected work</h2>
+<div class="filters" aria-label="Filter projects" role="group" hidden><button aria-pressed="true" data-filter="">All six</button><button aria-pressed="false" data-filter="Full-stack">Full-stack</button><button aria-pressed="false" data-filter="AI">AI and ML</button></div>
+<article data-area="AI" id="lab"><img loading="lazy" src="/projects/agent-lab.png" alt="Agent Reliability Lab preview"><div>
+<h3>Agent Reliability Lab</h3><small>Python · SQLite · JavaScript</small><p>I separated attempted tool calls from actual ledger writes. A lost receipt can make a successful refund look like a failed one.</p><details><summary>A refund timed out. Was the customer paid twice?</summary><p>The reference policy checked the ledger and passed 12 of 12 synthetic scenarios. A deliberately faulty policy passed one. These controlled checks measure policy behavior under injected failures.</p></details>
+<div class="links"><a href="https://agent-reliability-lab-three.vercel.app/report">View traces</a><a href="https://github.com/Kidrah-kun/agent-reliability-lab">Source code</a></div></div></article>
+<article data-area="Full-stack" id="short"><img loading="lazy" src="/projects/shortlist.jpg" alt="Shortlist preview"><div>
+<h3>Shortlist</h3><small>JavaScript · Node.js · Vercel</small><p>I parse PDF and DOCX files in the browser. The server queries public job boards and handles optional provider requests without a shared account.</p><details><summary>How much of a résumé needs to leave the device?</summary><p>A production check returned 100 openings across four sources. A fresh browser session had no access to the original tracker. Browser storage also means applications stay on that device unless exported.</p></details>
+<div class="links"><a href="https://shortlist-three-pi.vercel.app/">Open workspace</a><a href="https://github.com/Kidrah-kun/Shortlist">Source code</a></div></div></article>
+<article data-area="AI" id="kid"><img loading="lazy" src="/projects/kidrah.png" alt="Kidrah preview"><div>
+<h3>Kidrah</h3><small>Swift · JavaScript · Ollama</small><p>I split the voice pipeline into wake detection, local speech recognition and command routing. The Chrome extension checks each field before applying a suggested value.</p><details><summary>Where should a voice command stop?</summary><p>The assistant offers a review step for uncertain fields. Its form workflow stops before submission so the person filling out the form keeps the final decision.</p></details>
+<div class="links"><a href="https://github.com/Kidrah-kun/kidrah/releases">Releases</a><a href="https://github.com/Kidrah-kun/kidrah">Source code</a></div></div></article>
+<article data-area="AI" id="ml"><img loading="lazy" src="/projects/static-malware-detector.png" alt="Static file classification preview"><div>
+<h3>Static file classification</h3><small>Python · LightGBM · SHAP</small><p>I compared tree ensembles with a neural network on EMBER 2018. Static features allow classification without running the files.</p><details><summary>Which model best ranked Windows files?</summary><p>LightGBM reached 0.9879 test ROC AUC, ahead of random forest at 0.9823 and a neural network at 0.9724. Deployment still requires a false-positive budget and a separate threshold decision.</p></details>
+<div class="links"><a href="https://github.com/Kidrah-kun/malware-detection-ml-/tree/main/reports">Inspect results</a><a href="https://github.com/Kidrah-kun/malware-detection-ml-">Source code</a></div></div></article>
+<article data-area="Full-stack" id="ani"><img loading="lazy" src="/projects/anime-interview.png" alt="Ani-Interview preview"><div>
+<h3>Ani-Interview</h3><small>React · Express · Prisma · MongoDB</small><p>I used Groq for question generation and feedback, with rank thresholds and progression in the Express service. Prisma records attempts in MongoDB.</p><details><summary>Should the language model control the next level?</summary><p>The backend can test rank transitions independently of model output. Generated feedback still varies, so the app is intended for practice.</p></details>
+<div class="links"><a href="https://ani-interview-vohr.vercel.app/">Open app</a><a href="https://github.com/Kidrah-kun/Ani-Interview">Source code</a></div></div></article>
+<article data-area="Full-stack" id="aiden"><img loading="lazy" src="/projects/Aiden_website.png" alt="AIDEN preview"><div>
+<h3>AIDEN</h3><small>React · MDX · Express · MongoDB</small><p>During my AIDEN internship I used MDX to embed interactive React components in technical lessons and built API routes for community content.</p><details><summary>How can an article teach a decision tree?</summary><p>Lessons can share interactive components and ship with the site. Updating an MDX lesson needs a build, while database-backed listings can change independently.</p></details>
+<div class="links"><a href="https://aiden-website-nu.vercel.app/">Visit AIDEN</a><a href="https://github.com/Kidrah-kun/AIDEN-Website">Source code</a></div></div></article>
+</main><footer><a href="mailto:hardikhathwal.work@gmail.com">hardikhathwal.work@gmail.com</a><a href="/Hardik-Hathwal.pdf">Download résumé</a><a href="https://github.com/Kidrah-kun?tab=repositories">All repositories</a></footer>
+<script>
+const filters=document.querySelector('.filters');
+filters.hidden=false;
+filters.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ for(const b of filters.children)b.setAttribute('aria-pressed',String(b===button));
+ for(const a of document.querySelectorAll('article'))a.hidden=!!button.dataset.filter && a.dataset.area!==button.dataset.filter;
+});
+</script></html>

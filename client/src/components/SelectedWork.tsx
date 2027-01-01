@@ -29,7 +29,7 @@ export default function SelectedWork({ onOpen }: { onOpen?: (slug: string) => vo
         </button>)}
     </div>
     <nav aria-label="Live projects" className="mt-2 flex items-center justify-between gap-2 text-xs xl:text-sm">
-      <strong>Try</strong>
+      <a href="/recruiter.html" className="font-bold underline underline-offset-2">Recruiter view</a>
       {demos.map(project => (
         <a key={project.slug} href={project.live} target="_blank" rel="noreferrer"
           className="py-1 underline underline-offset-2">

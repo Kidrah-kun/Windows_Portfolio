@@ -1,5 +1,7 @@
 # Windows XP–style developer portfolio
 
+[![Project checks](https://github.com/Kidrah-kun/Windows_Portfolio/actions/workflows/checks.yml/badge.svg)](https://github.com/Kidrah-kun/Windows_Portfolio/actions/workflows/checks.yml)
+
 [Open the portfolio](https://www.hardikhathwal.dev/) · React, TypeScript, Vite and Framer Motion
 
 Explore projects, experience and certificates through a desktop interface. Open two windows, bring the first one forward, then minimize and restore it from the taskbar. On a phone, the same portfolio uses a [mobile layout](client/src/components/MobileShell.tsx).
